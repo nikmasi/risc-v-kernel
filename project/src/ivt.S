@@ -1,0 +1,20 @@
+.extern _ZN5Riscv19supervisorTrapEcallEv
+.extern _ZN5Riscv19supervisorTrapTimerEv
+.extern _ZN5Riscv21supervisorTrapConsoleEv
+
+.align 4
+.global _ZN5Riscv3ivtEv
+.type _ZN5Riscv3ivtEv, @function
+_ZN5Riscv3ivtEv:
+j _ZN5Riscv19supervisorTrapEcallEv
+j _ZN5Riscv19supervisorTrapTimerEv
+j _ZN5Riscv19supervisorTrapEcallEv
+j _ZN5Riscv19supervisorTrapEcallEv
+j _ZN5Riscv19supervisorTrapEcallEv
+j _ZN5Riscv19supervisorTrapEcallEv
+j _ZN5Riscv19supervisorTrapEcallEv
+j _ZN5Riscv19supervisorTrapEcallEv
+j _ZN5Riscv19supervisorTrapEcallEv
+j _ZN5Riscv21supervisorTrapConsoleEv
+j _ZN5Riscv19supervisorTrapEcallEv
+j _ZN5Riscv19supervisorTrapEcallEv
