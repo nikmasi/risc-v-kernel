@@ -32,7 +32,7 @@ public:
     void* _mem_alloc(size_t numOfBlocks);
     int _mem_free(void* address);
 
-    static const uint64 sizeOfHeader = sizeof(BlockHeader);
+    static constexpr uint64 sizeOfHeader = sizeof(BlockHeader);
 private:
     _memAllocator()= default;;
 

@@ -33,7 +33,6 @@ int TCB::createTCB(TCB** handle, void (*start_routine)(void*), void* arg, void* 
     tcb->timeSlice = timeSlice;
     *(handle) = tcb;
     tcb->phase = CREATED;
-    tcb->phase = CREATED;
     if(shouldBeStarted) _scheduler::getInstance().put(tcb);
 
     return 0;
@@ -42,14 +41,23 @@ int TCB::createTCB(TCB** handle, void (*start_routine)(void*), void* arg, void* 
 void TCB::dispatch()
 {
     TCB *old = running;
-    if (old->phase == Phase::RUNNING) _scheduler::getInstance().put(old);
-    running = _scheduler::getInstance().get();//Scheduler::SchedulerObj().get();
+
+    if (old && old->phase == Phase::RUNNING)
+        _scheduler::getInstance().put(old);
+
+    TCB *next = _scheduler::getInstance().get();
+
+    if (!next)
+        return;
+
+    running = next;
     running->setPhase(TCB::RUNNING);
 
     TCB::contextSwitch(&old->context, &running->context);
 }
 
-int TCB::exit() {
+int TCB::exit()
+{
     running->setPhase(TCB::FINISHED);
     dispatch();
     return 0;
@@ -58,7 +66,8 @@ int TCB::exit() {
 void TCB::join(TCB *thread) {
 }
 
-void TCB::sleep(time_t time) {
+void TCB::sleep(time_t time)
+{
     TCB::running->setPhase(TCB::BLOCKED);
 
     TCB *curr = firstInSleepQueue, *prev = nullptr;
@@ -68,10 +77,10 @@ void TCB::sleep(time_t time) {
         if (time < currTime) {
             if (curr == firstInSleepQueue) {
                 firstInSleepQueue = TCB::running;
-                TCB::running->differenceSleepTime = time; //prvi je u listi, razlika je celo vreme
+                TCB::running->differenceSleepTime = time;
             } else {
                 prev->setNextInSleepQueue(TCB::running);
-                TCB::running->differenceSleepTime = time - prevTime; //razlika u odnosu na prethodni
+                TCB::running->differenceSleepTime = time - prevTime;
             }
             TCB::running->setNextInSleepQueue(curr);
             curr->differenceSleepTime -= TCB::running->differenceSleepTime;
@@ -82,32 +91,34 @@ void TCB::sleep(time_t time) {
     if(!curr) {
         if(!prev) {
             firstInSleepQueue = TCB::running;
-            TCB::running->differenceSleepTime = time; //prvi je u listi, razlika je celo vreme
+            TCB::running->differenceSleepTime = time;
         }
         else {
             prev->setNextInSleepQueue(TCB::running);
-            TCB::running->differenceSleepTime = time - prev->differenceSleepTime; //razlika u odnosu na prethodni
+            TCB::running->differenceSleepTime = time - prev->differenceSleepTime;
         }
         TCB::running->setNextInSleepQueue(nullptr);
     }
 }
 
-void TCB::wakeUp() {
+void TCB::wakeUp()
+{
 
     while(firstInSleepQueue && firstInSleepQueue->differenceSleepTime == 0) {
         _scheduler::getInstance().put(firstInSleepQueue);
-        //Scheduler::SchedulerObj().put(firstInSleepQueue);
         TCB* prev = firstInSleepQueue;
         firstInSleepQueue = firstInSleepQueue->nextInSleepQueue;
         prev->nextInSleepQueue = nullptr;
     }
 }
 
-void TCB::deleteStack() {
+void TCB::deleteStack()
+{
     _memAllocator::getInstance()._mem_free((void*)stack);
 }
 
-void TCB::threadWrapper() {
+void TCB::threadWrapper()
+{
     Riscv::popSppSpie();
     running->body(running->argument);
     thread_exit();

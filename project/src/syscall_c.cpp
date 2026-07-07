@@ -75,7 +75,7 @@ void thread_join (thread_t handle) {
 
 int sem_open (sem_t* handle, unsigned init) {
     uint64 argument = uint64(init);
-    uint64 argument_h = uint64(init);
+    uint64 argument_h = uint64(handle);
     uint64 res;
     __asm__ volatile("mv a2, %0" : : "r"(argument)); // a2
     __asm__ volatile("mv a1, %0" : : "r"(argument_h)); // a1

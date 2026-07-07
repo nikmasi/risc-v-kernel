@@ -9,7 +9,7 @@ _memAllocator& _memAllocator::getInstance() {
         size_t totalMemory = (size_t)HEAP_END_ADDR - (size_t)HEAP_START_ADDR + 1;
 
         // init header at the beggining heap
-        BlockHeader* initialBlock = (BlockHeader*)HEAP_START_ADDR;
+        auto* initialBlock = (BlockHeader*)HEAP_START_ADDR;
         initialBlock->numOfBlocks = totalMemory / MEM_BLOCK_SIZE;
         initialBlock->isFree = true;
 
@@ -27,13 +27,13 @@ void* _memAllocator::_mem_alloc(size_t numOfBlocks) {
     FreeNode* prev = nullptr;
 
     while (curr) {
-        BlockHeader* header = (BlockHeader*)((char*)curr - sizeOfHeader);
+        auto* header = (BlockHeader*)((char*)curr - sizeOfHeader);
 
         if (header->numOfBlocks >= numOfBlocks) {
             if (header->numOfBlocks > numOfBlocks) {
                 header->numOfBlocks -= numOfBlocks;
 
-                BlockHeader* allocatedHeader = (BlockHeader*)((char*)header + header->numOfBlocks * MEM_BLOCK_SIZE);
+                auto* allocatedHeader = (BlockHeader*)((char*)header + header->numOfBlocks * MEM_BLOCK_SIZE);
                 allocatedHeader->numOfBlocks = numOfBlocks;
                 allocatedHeader->isFree = false;
 
@@ -55,7 +55,7 @@ void* _memAllocator::_mem_alloc(size_t numOfBlocks) {
 int _memAllocator::_mem_free(void* address) {
     if (!address) return -1;
 
-    BlockHeader* headerToFree = (BlockHeader*)((char*)address - sizeOfHeader);
+    auto* headerToFree = (BlockHeader*)((char*)address - sizeOfHeader);
     headerToFree->isFree = true;
 
     FreeNode* newNode = (FreeNode*)address;
@@ -74,8 +74,8 @@ int _memAllocator::_mem_free(void* address) {
 
     FreeNode* curr = freeHead;
     while (curr && curr->next) {
-        BlockHeader* currHeader = (BlockHeader*)((char*)curr - sizeOfHeader);
-        BlockHeader* nextHeader = (BlockHeader*)((char*)curr->next - sizeOfHeader);
+        auto* currHeader = (BlockHeader*)((char*)curr - sizeOfHeader);
+        auto* nextHeader = (BlockHeader*)((char*)curr->next - sizeOfHeader);
 
         if ((char*)currHeader + (currHeader->numOfBlocks * MEM_BLOCK_SIZE) == (char*)nextHeader) {
             currHeader->numOfBlocks += nextHeader->numOfBlocks;

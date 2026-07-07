@@ -3,6 +3,7 @@
 #include "../lib/console.h"
 #include "../h/numCode.hpp"
 #include "../h/_memAllocator.hpp"
+#include "../h/_semaphore.hpp"
 
 void Riscv::popSppSpie()
 {
@@ -66,16 +67,49 @@ void Riscv::handleSupervisorTrapEcall() {
             TCB::join(thread);
         }
         else if (code == (uint64)numCode::SEM_OPEN) {
+            uint64 handleAddr;
+            uint64 init;
+            __asm__ volatile("ld %0, 88(s0)" : "=r"(handleAddr));
+            __asm__ volatile("ld %0, 96(s0)" : "=r"(init));
 
+            _semaphore* sem = _semaphore::open((int)init);
+            *((_semaphore**)handleAddr) = sem;
+            returnValue = 0;
+
+            __asm__ volatile("sd %0, 80(s0)" :: "r"(returnValue));
         }
         else if (code == (uint64)numCode::SEM_CLOSE) {
+            uint64 arg;
+            __asm__ volatile("ld %0, 88(s0)" : "=r"(arg));
+            _semaphore* handle = (_semaphore*)arg;
 
+            while (!handle->blocked.empty())
+            {
+                TCB* t = handle->blocked.get();
+                t->setPhase(TCB::READY);
+                _scheduler::getInstance().put(t);
+            }
+
+            delete handle;
+            returnValue = 0;
+            __asm__ volatile("sd %0, 80(s0)" :: "r"(returnValue));
         }
         else if (code == (uint64)numCode::SEM_WAIT) {
+            uint64 arg;
+            __asm__ volatile("ld %0, 88(s0)" : "=r"(arg));
 
+            _semaphore* sem = (_semaphore*)arg;
+            sem->wait();
+            returnValue = 0;
+            __asm__ volatile("sd %0, 80(s0)" :: "r"(returnValue));
         }
         else if (code == (uint64)numCode::SEM_SIGNAL) {
-
+            uint64 arg;
+            __asm__ volatile("ld %0, 88(s0)" : "=r"(arg));
+            _semaphore* sem = (_semaphore*)arg;
+            sem->signal();
+            returnValue = 0;
+            __asm__ volatile("sd %0, 80(s0)" :: "r"(returnValue));
         }
         else if (code == (uint64)numCode::TIME_SLEEP) {
             uint64 argument;

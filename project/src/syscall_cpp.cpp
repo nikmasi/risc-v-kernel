@@ -97,7 +97,6 @@ int Semaphore::signal()
 
 PeriodicThread::PeriodicThread(time_t period): Thread()
 {
-
     this->period = period;
 }
 
